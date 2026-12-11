@@ -79,3 +79,18 @@ Enable Developer Mode, connect the TV to Tizen Studio, create a Samsung certific
 [MIT](LICENSE).
 
 [![Downloads](https://img.shields.io/github/downloads/numbereleven-a/inet-speed-old-tizen/total?label=Downloads)](https://github.com/numbereleven-a/inet-speed-old-tizen/releases)
+
+## ☕ Support development
+
+If you find this project useful, you can support its continued development.
+
+- **Boosty** — [boosty.to/numbereleven](https://boosty.to/numbereleven)
+- **Telegram Wallet** — USDT on the TON network
+
+![TON wallet QR code](.github/assets/TON.png)
+
+~~~
+UQCPR4mSZ_FgQ54Ng-0pHg8ZuBA3OtPQFccw9CKCyFGWBPFU
+~~~
+
+Thank you for your support!
