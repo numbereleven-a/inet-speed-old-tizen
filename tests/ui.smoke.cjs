@@ -153,6 +153,22 @@ const assert = require('node:assert/strict');
       bottom: node.getBoundingClientRect().bottom, footerTop: document.querySelector('footer').getBoundingClientRect().top
     }));
     assert.ok(englishSettings.bottom < englishSettings.footerTop);
+    const sidebarAbout = await page.evaluate(() => {
+      const help = document.querySelector('[data-page="help"]').getBoundingClientRect();
+      const about = document.getElementById('open-about').getBoundingClientRect();
+      const status = document.querySelector('.sidebar-bottom').getBoundingClientRect();
+      return {
+        inSidebar: !!document.querySelector('.sidebar #open-about'),
+        inSettings: !!document.querySelector('#page-settings #open-about'),
+        belowHelp: about.top >= help.bottom,
+        aboveStatus: about.bottom < status.top
+      };
+    });
+    assert.deepEqual(sidebarAbout, { inSidebar: true, inSettings: false, belowHelp: true, aboveStatus: true });
+    await page.locator('#open-about').click();
+    assert.equal(await page.locator('#about-details').isVisible(), true);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#about-details').isVisible(), false);
     assert.deepEqual(errors, []);
 
     // Controlled completions and a virtual clock exercise UI states without network waits.

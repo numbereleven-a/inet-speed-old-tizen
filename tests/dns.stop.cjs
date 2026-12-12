@@ -17,7 +17,9 @@ const assert = require('node:assert/strict');
             window.NetDoH.probe = function (url, timeout, done) {
                 window.dnsRequests++;
                 window.lastDNSCallback = done;
-                var timer = setTimeout(function () { done({ reason: 'dnsNetwork', ms: 1 }); }, 1);
+                var timer = setTimeout(function () {
+                    done(window.replies && window.replies.length ? window.replies.shift() : { reason: 'dnsNetwork', ms: 1 });
+                }, 1);
                 return { cancel: function () { clearTimeout(timer); } };
             };
         });
@@ -56,6 +58,34 @@ const assert = require('node:assert/strict');
         assert.equal(await requests(), active, 'Stop must ignore late callbacks');
         assert.equal(await page.locator('#dns-status').textContent(), 'Stopped');
         assert.equal(await page.locator('#dns-stop').isEnabled(), true);
+        await page.evaluate(() => {
+            window.replies = [10, 90].map(ms => ({ reason: 'ok', ms }));
+        });
+        await click('#dns-provider-0');
+        await page.clock.runFor(500);
+        const row = page.locator('#dns-provider-0 .dns-result');
+        assert.match(await row.textContent(), /2\/3 .*50 ms .*Retry in/);
+        await click('#dns-stop');
+        const stoppedAt = await requests();
+        await page.clock.runFor(31000);
+        assert.doesNotMatch(await row.textContent(), /Retry in/);
+        assert.equal(await requests(), stoppedAt);
+
+        await click('#dns-provider-1');
+        await page.clock.runFor(500);
+        await page.evaluate(() => { window.replies = Array(3).fill({ reason: 'ok', ms: 42 }); });
+        const address = page.locator('#dns-address');
+        const result = page.locator('#dns-custom-result');
+        await address.fill('https://resolver.example/dns-query');
+        await click('#dns-custom-test');
+        await page.clock.runFor(500);
+        assert.match(await result.textContent(), /3\/3 .*42 ms/);
+        await address.fill('invalid');
+        await click('#dns-custom-test');
+        await page.clock.runFor(2000);
+        assert.match(await result.textContent(), /Enter an HTTPS DoH URL/);
+        await address.fill('https://another.example/dns-query');
+        assert.equal(await result.textContent(), '');
         assert.deepEqual(errors, []);
         console.log('Checked always available Stop, one-pass completion, focus, cooldown expiry, queued work and late callback cancellation.');
     } finally { await browser.close(); }

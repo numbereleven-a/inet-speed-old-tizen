@@ -16,13 +16,15 @@
     var view = 'quick', pageIndex = 0, finalists = [];
     function visibleProviders() { return view === 'quick' ? providers : view === 'top' ? ranked(finalists).slice(0, 10) : root.NetDNSExtended; }
     var t, getTimeout, beforeStart, current = null, timer = null, refreshTimer = null, active = null;
-    var results = {}, cooldowns = {}, custom = null, count = 3;
+    var results = {}, cooldowns = {}, custom = null, addressError = false, count = 3;
     function el(id) { return document.getElementById('dns-' + id); }
     function clock() { return root.performance && root.performance.now ? root.performance.now() : Date.now(); }
     function left(url) { return Math.max(0, Math.ceil(((cooldowns[url] || 0) - clock()) / 1000)); }
     function stats(a) {
         var sorted = a.slice().sort(function (x, y) { return x - y; });
-        return { median: sorted[Math.floor(sorted.length / 2)], min: sorted[0], max: sorted[sorted.length - 1] };
+        var middle = Math.floor(sorted.length / 2);
+        var median = sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+        return { median: median, min: sorted[0], max: sorted[sorted.length - 1] };
     }
     function ranked(list) {
         return list.filter(function (p) { var r = results[p.url]; return r && r.reason === 'ok' && r.required === count && r.samples.length === count; })
@@ -64,7 +66,7 @@
         el('next').disabled = (pageIndex + 1) * 10 >= entries.length;
         el('page').textContent = t(view === 'top' ? 'dnsTop' : view === 'extended' ? 'dnsExtendedList' : 'dnsQuick') + ' · ' + (entries.length ? pageIndex + 1 : 0) + '/' + Math.ceil(entries.length / 10) + ' · ' + entries.length;
         el('all').disabled = el('custom-test').disabled = el('address').disabled = el('edit').disabled = !!current;
-        el('custom-result').textContent = custom ? description(custom) : '';
+        el('custom-result').textContent = addressError ? t('dnsAddressError') : custom ? description(custom) : '';
         el('note').textContent = explanation(detailTarget);
         var valid = ranked(view === 'quick' ? providers.concat(custom ? [custom] : []) : finalists);
         el('best').textContent = valid.length ? t('dnsBest') + ': ' + valid[0].name + ' · ' + Math.round(stats(results[valid[0].url].samples).median) + ' ' + t('unitMs') : t(view === 'top' ? 'dnsEmptyTop' : 'dnsNoWinner');
@@ -74,7 +76,7 @@
         var old = current;
         current = null; active = null;
         clearTimeout(timer); timer = null;
-        clearInterval(refreshTimer); refreshTimer = null;
+        // The cooldown clock only updates labels and stops when the last cooldown expires.
         if (old && old.control) { old.control.cancel(); }
         if (p && results[p.url] && results[p.url].reason === 'dnsRunning') { results[p.url].reason = 'dnsStopped'; }
         el('status').textContent = t('dnsStopped');
@@ -84,7 +86,6 @@
         if (current) { return; }
         beforeStart();
         if (extended) { view = 'extended'; pageIndex = 0; finalists = []; }
-        if (!refreshTimer && Object.keys(cooldowns).length) { refreshTimer = setInterval(tick, 1000); }
         var job = { index: 0, control: null, phase: extended ? 'screen' : 'normal', candidates: [] };
         current = job;
         el('status').textContent = t('dnsRunning');
@@ -139,8 +140,13 @@
         var raw = el('address').value.replace(/^\s+|\s+$/g, ''), a = document.createElement('a');
         a.href = raw;
         if (!/^https:\/\/[^\/?#@]+(?:[\/?]|$)/i.test(raw) || /\s|\\|[{}]/.test(raw) || !a.hostname || a.username || a.password || /@/.test(raw.split('/')[2]) || a.hash || /(?:^|[?&])dns=/.test(a.search)) {
-            el('custom-result').textContent = t('dnsAddressError'); return;
+            custom = null;
+            detailTarget = null;
+            addressError = true;
+            render();
+            return;
         }
+        addressError = false;
         custom = { name: a.hostname, url: a.href };
         detailTarget = custom;
         run([custom]);
@@ -165,6 +171,13 @@
             el('prev').onclick = function () { if (pageIndex > 0) { pageIndex--; detailTarget = null; render(); } };
             el('next').onclick = function () { if ((pageIndex + 1) * 10 < visibleProviders().length) { pageIndex++; detailTarget = null; render(); } };
             el('stop').onclick = stop; el('edit').onclick = function () { el('address').focus(); };
+            el('address').oninput = function () {
+                if (!custom && !addressError) { return; }
+                custom = null;
+                detailTarget = null;
+                addressError = false;
+                render();
+            };
             el('custom-test').onfocus = function () { detailTarget = custom; render(); };
             el('custom-test').onclick = customTest;
             render();

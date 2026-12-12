@@ -120,6 +120,8 @@ p { line-height: 1.55; }
 #info-status { font-size: 21px; }
 .info-note { font-size: 17px; line-height: 1.5; color: #8fa4c6; margin: 20px 0 0; }
 .settings-list { padding: 8px 24px; }
+.about-project, .about-options { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.about-open button:focus { background: #f7d47c; color: #101b32; }
 .setting { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; width: 100%; padding: 22px 20px; background: transparent; border-radius: 12px; border-bottom: 1px solid #2a3650; text-align: left; }
 .setting:last-child { border-bottom-color: transparent; }
 .setting strong { font-size: 26px; display: block; }
@@ -148,6 +150,22 @@ footer b { color: #d4dff1; margin-right: 8px; }
 .modal-box h2 { font-size: 37px; margin: 20px 0; }
 .modal-box p { color: #b3c6e2; font-size: 22px; }
 .modal-box button { display: block; width: 100%; background: #31486d; border-radius: 12px; margin-top: 15px; padding: 18px 20px; font-size: 23px; text-align: left; }
+.about-open .modal-box { width: 1150px; padding: 32px 42px; }
+.about-open .eyebrow { display: none; }
+.about-open h2 { margin: 0 0 10px; }
+.about-open p { margin: 8px 0 16px; }
+.about-open button { text-align: center; }
+#about-details { font-size: 21px; color: #c3d5ed; }
+#about-details h3 { margin: 0 0 8px; color: #fff; font-size: 26px; }
+#about-details a { color: #a9c9ff; }
+#about-details a:focus { color: #f7d47c; outline: 3px solid #f7d47c; outline-offset: 4px; }
+.about-project { border-top: 1px solid #405877; border-bottom: 1px solid #405877; padding: 18px 0; margin-bottom: 20px; }
+.about-project img { width: 164px; height: 164px; margin-right: 28px; }
+.about-options { -webkit-justify-content: space-between; justify-content: space-between; }
+.about-options > div { background: #101b30; width: 49%; padding: 18px; border-radius: 14px; text-align: center; }
+.about-options img { width: 200px; height: 200px; display: block; margin: 0 auto 12px; }
+.wallet-address { margin: 16px 0; font: 24px monospace; color: #fff; text-align: center; }
+#about-details > p:last-child { color: #77d9bd; text-align: center; }
 
 /* DNS diagnostics: fixed two-column layout for the TV remote. */
 .sidebar .brand { margin-bottom: 40px; }

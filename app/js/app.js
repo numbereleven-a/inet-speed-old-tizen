@@ -152,7 +152,7 @@
         if (previous === 'information' && name !== previous) { window.NetInformation.cancel(); }
         page = name;
         Object.keys(titles).forEach(function (key) { hidden('page-' + key, key !== name); });
-        var nav = document.querySelectorAll('.nav');
+        var nav = document.querySelectorAll('.nav[data-page]');
         Array.prototype.forEach.call(nav, function (button) { button.classList[button.getAttribute('data-page') === (name === 'manual' ? 'sites' : name) ? 'add' : 'remove']('active'); });
         setText('page-eyebrow', t(titles[name][0]));
         setText('page-title', t(titles[name][1]));
@@ -535,6 +535,8 @@
     function closeModal() {
         if (!modalOpen) { return; }
         modalOpen = false; modalSite = null; hidden('modal', true);
+        hidden('about-details', true);
+        el('modal').classList.remove('about-open');
         if (modalFocus && !modalFocus.disabled) { modalFocus.focus(); }
     }
 
@@ -568,8 +570,8 @@
     }
 
     function moveFocus(code) {
-        var scope = modalOpen ? el('modal-actions') : el('screen');
-        var candidates = scope.querySelectorAll('button:not([disabled]), input:not([disabled])');
+        var scope = modalOpen ? el('modal') : el('screen');
+        var candidates = scope.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href]');
         var origin = document.activeElement.getBoundingClientRect();
         var x = (origin.left + origin.right) / 2;
         var y = (origin.top + origin.bottom) / 2;
@@ -602,7 +604,7 @@
     window.NetInformation.init(t);
     window.NetDNS.init(t, function () { return settings.timeout * 1000; }, stop);
     readSettings(); makeSites(); makeServers(); applyLanguage(); drawGauge(0); drawChart(); scale();
-    Array.prototype.forEach.call(document.querySelectorAll('.nav'), function (button) { button.onclick = function () { showPage(button.getAttribute('data-page'), false); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.nav[data-page]'), function (button) { button.onclick = function () { showPage(button.getAttribute('data-page'), false); }; });
     el('start-all').onclick = function () { start(sites.slice(), servers.slice()); };
     el('start-sites').onclick = function () { start(selection(), []); };
     el('start-speed').onclick = function () { start([], servers.slice()); };
@@ -613,6 +615,12 @@
     el('manual-back').onclick = function () { showPage('sites', true); };
     el('manual-address').oninput = function () { setText('manual-error', ''); };
     el('stop-run').onclick = stop;
+    el('open-about').onclick = function () {
+        hidden('about-details', false);
+        el('modal').classList.add('about-open');
+        var version = document.querySelector('.sidebar-bottom div span').textContent;
+        showModal(t('about'), 'inet-speed-old-tizen · ' + version, [{ label: t('close'), action: closeModal }]);
+    };
     Array.prototype.forEach.call(document.querySelectorAll('[data-group]'), function (button) { button.onclick = function () { group = button.getAttribute('data-group'); applyFilter(); }; });
     el('custom-selection').onclick = function () { group = 'selected'; applyFilter(); };
     el('setting-language').onclick = function () {
@@ -647,7 +655,7 @@
         else if (code === 13) {
             event.preventDefault();
             var active = document.activeElement;
-            if (active.tagName === 'BUTTON' && !active.disabled && (!modalOpen || el('modal').contains(active))) { active.click(); }
+            if ((active.tagName === 'BUTTON' || active.tagName === 'A') && !active.disabled && (!modalOpen || el('modal').contains(active))) { active.click(); }
         }
         else if (code === 10009 || code === 27 || code === 8) { event.preventDefault(); back(); }
         else if (code === 10182) { event.preventDefault(); exit(); }

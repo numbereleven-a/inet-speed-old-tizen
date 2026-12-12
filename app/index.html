@@ -20,7 +20,8 @@
         <button class="nav" data-page="information"><span class="nav-symbol">ⓘ</span> <span data-i18n="navInformation">Information</span></button>
         <button class="nav" data-page="settings"><span class="nav-symbol">≡</span> <span data-i18n="navSettings">Settings</span></button>
         <button class="nav" data-page="help"><span class="nav-symbol">?</span> <span data-i18n="navHelp">Help</span></button>
-        <div class="sidebar-bottom"><span class="status-dot"></span><span id="network-state">Ready to test</span><div>Tizen 2.4+ <span>v1.1.1</span></div></div>
+        <button class="nav" id="open-about"><span class="nav-symbol">♡</span> <span data-i18n="about">About</span></button>
+        <div class="sidebar-bottom"><span class="status-dot"></span><span id="network-state">Ready to test</span><div>Tizen 2.4+ <span>v1.1.3</span></div></div>
     </aside>
     <main>
         <header><div><div class="eyebrow" id="page-eyebrow">YOUR CONNECTION</div><h1 id="page-title">Internet on the big screen</h1></div><div class="header-note" id="header-note"><div data-i18n="headerNote">Test from your TV</div><span data-i18n="headerStorage">No files saved</span></div></header>
@@ -78,7 +79,7 @@
                         <dt data-i18n="infoDisplay">Display resolution</dt><dd id="info-display"></dd>
                         <dt data-i18n="infoLanguage">System language</dt><dd id="info-language"></dd>
                         <dt data-i18n="infoCpu">CPU load · snapshot</dt><dd id="info-cpu"></dd>
-                        <dt data-i18n="infoApp">App version</dt><dd>1.1.1</dd>
+                        <dt data-i18n="infoApp">App version</dt><dd>1.1.3</dd>
                     </dl>
                 </div>
                 <div class="panel info-panel"><h2 data-i18n="infoNetwork">Network</h2>
@@ -122,7 +123,29 @@
     </main>
     <div class="run-bar hidden" id="run-bar"><div class="run-dot"></div><div class="run-description"><b id="run-title"></b><span id="run-subtitle"></span></div><div class="run-progress"><div id="run-progress-fill"></div></div><button id="stop-run"><span data-i18n="stop">Stop</span> <span>■</span></button></div>
     <footer><span><b>↔ ↕</b> <span data-i18n="navigate">Navigate</span></span><span><b>OK</b> <span data-i18n="select">Select</span></span><span><b>Return</b> <span data-i18n="backStop">Back / stop</span></span><span id="footer-status">Ready to start</span></footer>
-    <div class="modal-cover hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-box"><div class="eyebrow">INET-SPEED-OLD-TIZEN</div><h2 id="modal-title"></h2><p id="modal-text"></p><div id="modal-actions"></div></div></div>
+    <div class="modal-cover hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-box">
+            <div class="eyebrow">INET-SPEED-OLD-TIZEN</div>
+            <h2 id="modal-title"></h2>
+            <p id="modal-text"></p>
+            <div id="about-details" class="hidden">
+                <div class="about-project">
+                    <img src="github-qr.png" alt="GitHub">
+                    <div><h3>GitHub</h3><a href="https://github.com/numbereleven-a/inet-speed-old-tizen" target="_blank" rel="noopener noreferrer">github.com/numbereleven-a/inet-speed-old-tizen</a>
+                    <p data-i18n="scanPhone"></p></div>
+                </div>
+                <h3 data-i18n="supportTitle"></h3>
+                <p data-i18n="supportIntro"></p>
+                <div class="about-options">
+                    <div><img src="boosty-qr.png" alt="Boosty"><h3>Boosty</h3><a href="https://boosty.to/numbereleven" target="_blank" rel="noopener noreferrer">boosty.to/numbereleven</a></div>
+                    <div><img src="ton-qr.png" alt="Telegram Wallet"><h3>Telegram Wallet</h3><span data-i18n="supportNetwork"></span></div>
+                </div>
+                <div class="wallet-address">UQCPR4mSZ_FgQ54Ng-0pHg8ZuBA3OtPQFccw9CKCyFGWBPFU</div>
+                <p data-i18n="supportThanks"></p>
+            </div>
+            <div id="modal-actions"></div>
+        </div>
+    </div>
 </div>
 <script src="js/targets.js"></script>
 <script src="js/i18n.js"></script>
