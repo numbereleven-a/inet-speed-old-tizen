@@ -25,6 +25,7 @@
 - **Сайт вручную:** откройте **Сайты → Сайт вручную → Ввести адрес**, чтобы вызвать клавиатуру телевизора. Введите домен или HTTP/HTTPS-адрес и выберите **Проверить сайт**. По умолчанию используется HTTPS. Проверяется `/favicon.ico` с домена; путь, параметры и фрагмент введённого URL игнорируются. Адрес хранится только до закрытия приложения. Отсутствие иконки может вызвать ошибку пробы, даже если сайт работает.
 - **Настройки:** таймаут 2/3/5 секунд, 3/5 проб на сайт, тест скорости 6/10/15 секунд, лимит 8/32/64 МиБ на сервер. По умолчанию: 3 секунды, 3 пробы, 10 секунд, 32 МиБ.
 - **DNS Speed Test:** десять DoH-провайдеров или свой HTTPS-адрес. Три проверенных A-запроса для `example.com`: медиана, минимум/максимум, разброс и число ответов. Лучший результат — только при 3/3 ответах. Таймаут из настроек, после ошибки пауза 30 секунд. Измеряется DoH с учётом HTTPS и кэша; обычный DNS по UDP/TCP не поддерживается. Ошибка HTTPS/CORS не доказывает недоступность провайдера. Свои адреса — до закрытия, настройки DNS телевизора не меняются. Расширенный тест делает по одному запросу к 100 публичным DoH-адресам, затем три новых замера для 20 лучших ответивших и выводит до десяти подтверждённых результатов по медиане задержки. Топ-10 выбирается среди этих финалистов: это не полное сравнение всех 100 адресов по трём запросам. Есть региональные серверы и режимы фильтрации, список показан страницами по десять строк. Каталог: [DNSCrypt public resolvers](https://github.com/DNSCrypt/dnscrypt-resolvers/blob/master/v3/public-resolvers.md).
+- **QUIC / HTTP/3:** проверяет настоящий QUIC v1 (RFC 9000) и HTTP/3 по UDP 443 через встроенный ARM NaCl-модуль (picoquic + picotls + Mbed TLS 3.6.7) с проверкой X.509 по корневым сертификатам Mozilla (`app/nacl/ca-roots.pem`). Измеряет скорость загрузки, время handshake, RTT и доступность восьми предустановленных доменов (Cloudflare, Cloudflare QUIC, Google, YouTube, YouTube API, Яндекс, Fastly, NGINX QUIC) или своего домена, со сравнением против обычного TCP + TLS (HTTP/1.1). Свои домены хранятся только до закрытия приложения. В обычных браузерах без NaCl экран сообщает, что модуль работает только на ТВ.
 - **Информация:** снимок модели ТВ, версии Tizen и прошивки, разрешения, языка системы, загрузки CPU, подключения, имени/сигнала/защиты Wi-Fi, локального IP, маски, шлюза, DNS, оперативной памяти и накопителей. Кнопка **Обновить** перечитывает данные; кнопка накопителя переключает доступные устройства. Ожидание ограничено тремя секундами и прекращается при выходе с экрана. Неподдерживаемые данные отмечены как **Недоступно**. RAM относится ко всей системе, накопитель указан без системного резерва. API Tizen 2.4 не раскрывают стандарт и частоту Wi-Fi. Сведения об устройстве и сети не сохраняются и не передаются.
 - Ошибка прекращает дальнейшие пробы этого адреса и включает паузу 30 секунд. Следующие адреса продолжают проверяться. Во время паузы новые запуски пропускают адрес; автоматических повторов нет.
 
@@ -74,9 +75,16 @@ npm test
 
 Включите Developer Mode, подключите ТВ к Tizen Studio, создайте профиль Samsung с DUID телевизора, импортируйте WGT или исходники и подпишите пакет для этого устройства. См. инструкции Samsung по [сертификатам](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html), [подключению ТВ](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html) и [импорту приложения](https://developer.samsung.com/smarttv/develop/getting-started/creating-tv-applications/importing-tv-applications.html). Приложение имеет собственный package ID и устанавливается отдельно от Twitch.
 
+Для пересборки ARM NaCl-модуля QUIC/HTTP/3 (`app/nacl/quic_client_arm.nexe`) из исходников требуются Samsung Pepper 42 ARM NaCl toolchain, Ninja, Mbed TLS 3.6.7, picotls и picoquic:
+
+```powershell
+./scripts/build-nacl-libs.ps1 -PepperDir <PEPPER_42_DIR> -MbedTlsDir <MBEDTLS_DIR> -PicotlsDir <PICOTLS_DIR> -PicoquicDir <PICOQUIC_DIR>
+./scripts/build-nacl.ps1 -PepperDir <PEPPER_42_DIR> -MbedTlsDir <MBEDTLS_DIR> -PicotlsDir <PICOTLS_DIR> -PicoquicDir <PICOQUIC_DIR>
+```
+
 ## Лицензия
 
-[MIT](LICENSE).
+[MIT](LICENSE). Лицензии и уведомления сторонних библиотек и набора корневых сертификатов приведены в [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 [![Downloads](https://img.shields.io/github/downloads/numbereleven-a/inet-speed-old-tizen/total?label=Downloads)](https://github.com/numbereleven-a/inet-speed-old-tizen/releases)
 

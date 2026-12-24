@@ -25,6 +25,7 @@ Download the ZIP from [Releases](https://github.com/numbereleven-a/inet-speed-ol
 - **Manual site:** open **Sites → Manual site → Enter address** to use the TV keyboard. Enter a domain or an HTTP/HTTPS website URL, then choose **Test site**. HTTPS is the default. The test requests `/favicon.ico` from the host; paths, queries, and fragments in the entered URL are ignored. Addresses are kept only for the session. Missing icons can cause a failed probe even when a website works.
 - **Settings:** timeout of 2/3/5 seconds, 3/5 probes per site, speed test duration of 6/10/15 seconds, and a traffic budget of 8/32/64 MiB per server. Defaults: 3 seconds, 3 probes, 10 seconds, and 32 MiB.
 - **DNS Speed Test:** compare ten DoH providers or enter an HTTPS endpoint. Three validated A queries for `example.com` show median, min/max, spread and successful replies. The fastest result requires 3/3 replies. Uses the Settings timeout and a 30-second cooldown after errors. Measures DoH including HTTPS and resolver cache; plain UDP/TCP DNS is not supported. HTTPS/CORS failures do not prove a provider is offline. Custom endpoints are session-only; TV DNS settings are never changed. Extended test screens 100 public DoH endpoints once, then takes three fresh measurements for the best 20 responders and displays up to ten confirmed results sorted by median latency. The top ten is drawn from those finalists; it is not an exhaustive three-query ranking of all 100 endpoints. Includes regional servers and filtering modes, with ten entries per page. Endpoint catalog: [DNSCrypt public resolvers](https://github.com/DNSCrypt/dnscrypt-resolvers/blob/master/v3/public-resolvers.md).
+- **QUIC / HTTP/3:** tests real QUIC v1 (RFC 9000) and HTTP/3 over UDP port 443 via an embedded ARM NaCl module (picoquic + picotls + Mbed TLS 3.6.7) with X.509 certificate verification against Mozilla CA roots (`app/nacl/ca-roots.pem`). Measures download speed, handshake time, RTT, and reachability across eight preset domains (Cloudflare, Cloudflare QUIC, Google, YouTube, YouTube API, Yandex, Fastly, NGINX QUIC) or a custom domain, and compares them side-by-side against regular TCP + TLS (HTTP/1.1). Custom domains stay in this session only. On desktop browsers without NaCl support, the screen reports that the engine is TV-only.
 - **Information:** TV model, Tizen version, firmware, network details, RAM and storage usage. Select **Refresh** to update; unsupported details show **Unavailable**.
 - A failure stops further probes for that address and starts a 30-second cooldown. Testing continues with the next address. New runs skip an address during its cooldown; there are no automatic retries.
 
@@ -74,9 +75,16 @@ To create a signed package, provide your certificate profile name:
 
 Enable Developer Mode, connect the TV to Tizen Studio, create a Samsung certificate profile containing the TV's DUID, import the WGT or source files, and sign the package for that device. See Samsung's instructions for [certificates](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html), [connecting a TV](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html), and [importing an application](https://developer.samsung.com/smarttv/develop/getting-started/creating-tv-applications/importing-tv-applications.html). The app has its own package ID and installs separately from Twitch.
 
+To rebuild the ARM NaCl QUIC/HTTP/3 module (`app/nacl/quic_client_arm.nexe`) from source, install the Samsung Pepper 42 ARM NaCl toolchain, Ninja, Mbed TLS 3.6.7, picotls, and picoquic, then run:
+
+```powershell
+./scripts/build-nacl-libs.ps1 -PepperDir <PEPPER_42_DIR> -MbedTlsDir <MBEDTLS_DIR> -PicotlsDir <PICOTLS_DIR> -PicoquicDir <PICOQUIC_DIR>
+./scripts/build-nacl.ps1 -PepperDir <PEPPER_42_DIR> -MbedTlsDir <MBEDTLS_DIR> -PicotlsDir <PICOTLS_DIR> -PicoquicDir <PICOQUIC_DIR>
+```
+
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). Third-party notices and licenses for bundled/statically linked libraries and CA roots are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 [![Downloads](https://img.shields.io/github/downloads/numbereleven-a/inet-speed-old-tizen/total?label=Downloads)](https://github.com/numbereleven-a/inet-speed-old-tizen/releases)
 

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=1920">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' file:; style-src 'self' 'unsafe-inline'; img-src 'self' http: https:; connect-src https: https://speed.cloudflare.com https://speed.edgecompute.app https://spd-rudp.hostkey.ru; object-src external-module:">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' file:; style-src 'self' 'unsafe-inline'; img-src 'self' http: https:; connect-src 'self' file: https: https://speed.cloudflare.com https://speed.edgecompute.app https://spd-rudp.hostkey.ru; object-src 'self' file: external-module:">
     <title>inet-speed-old-tizen</title>
     <link rel="stylesheet" href="css/app.css">
 </head>
@@ -16,12 +16,13 @@
         <button class="nav" data-page="sites"><span class="nav-symbol">◎</span> <span data-i18n="navSites">Sites</span></button>
         <button class="nav" data-page="speed"><span class="nav-symbol">↗</span> <span data-i18n="navSpeed">Speed</span></button>
         <button class="nav" data-page="dns"><span class="nav-symbol">◈</span> <span data-i18n="dnsNav">DNS Speed Test</span></button>
+        <button class="nav" data-page="quic"><span class="nav-symbol">◇</span> <span data-i18n="navQuic">QUIC / HTTP/3</span></button>
         <div class="nav-divider"></div>
         <button class="nav" data-page="information"><span class="nav-symbol">ⓘ</span> <span data-i18n="navInformation">Information</span></button>
         <button class="nav" data-page="settings"><span class="nav-symbol">≡</span> <span data-i18n="navSettings">Settings</span></button>
         <button class="nav" data-page="help"><span class="nav-symbol">?</span> <span data-i18n="navHelp">Help</span></button>
         <button class="nav" id="open-about"><span class="nav-symbol">♡</span> <span data-i18n="about">About</span></button>
-        <div class="sidebar-bottom"><span class="status-dot"></span><span id="network-state">Ready to test</span><div>Tizen 2.4+ <span>v1.1.3</span></div></div>
+        <div class="sidebar-bottom"><span class="status-dot"></span><span id="network-state">Ready to test</span><div>Tizen 2.4+ <span>v1.2.0</span></div></div>
     </aside>
     <main>
         <header><div><div class="eyebrow" id="page-eyebrow">YOUR CONNECTION</div><h1 id="page-title">Internet on the big screen</h1></div><div class="header-note" id="header-note"><div data-i18n="headerNote">Test from your TV</div><span data-i18n="headerStorage">No files saved</span></div></header>
@@ -68,6 +69,41 @@
             <div class="panel dns-custom"><label for="dns-address" data-i18n="dnsCustom">Custom DoH endpoint (HTTPS)</label><input id="dns-address" type="text" maxlength="1024" placeholder="https://dns.example/dns-query" autocomplete="off" spellcheck="false"><div class="dns-custom-actions"><button id="dns-edit" class="text-button" data-i18n="manualEdit">Enter address</button><button id="dns-custom-test" class="primary small" data-i18n="dnsTest">Test DoH</button><span id="dns-custom-result" role="status"></span></div></div>
             <p id="dns-note" class="dns-note" role="status" data-i18n="dnsNote"></p>
         </section>
+        <section id="page-quic" class="page hidden">
+            <div class="toolbar">
+                <p id="quic-status" class="toolbar-description" data-i18n="quicReady">QUIC v1 / HTTP/3 · UDP 443</p>
+                <div class="quic-actions">
+                    <button id="quic-run-all" class="primary small" data-i18n="quicRunAll">Test all</button>
+                    <button id="quic-run-speed" class="primary small" data-i18n="quicRunSpeed">Speed</button>
+                    <button id="quic-compare" class="chip selected" data-i18n="quicCompareToggle">+ TCP/TLS</button>
+                    <button id="quic-stop" class="chip" data-i18n="stop">Stop</button>
+                </div>
+            </div>
+            <div class="quic-speed-row">
+                <button id="quic-speed-h3" class="quic-speed-card">
+                    <span class="quic-speed-head"><strong data-i18n="quicSpeedH3Title">QUIC v1 · HTTP/3</strong><small>Fastly · speed.edgecompute.app</small></span>
+                    <span class="quic-speed-val" id="quic-speed-h3-val">— <small>Mbps</small></span>
+                    <span class="quic-speed-meta" id="quic-speed-h3-meta" data-i18n="quicSpeedH3Hint">OK — test QUIC speed</span>
+                </button>
+                <button id="quic-speed-tls" class="quic-speed-card">
+                    <span class="quic-speed-head"><strong data-i18n="quicSpeedTlsTitle">TCP + TLS · HTTP/1.1</strong><small>Fastly · speed.edgecompute.app</small></span>
+                    <span class="quic-speed-val" id="quic-speed-tls-val">— <small>Mbps</small></span>
+                    <span class="quic-speed-meta" id="quic-speed-tls-meta" data-i18n="quicSpeedTlsHint">OK — test TCP+TLS speed</span>
+                </button>
+            </div>
+            <div id="quic-summary" class="quic-summary panel" data-i18n="quicSummaryIdle"></div>
+            <div id="quic-domains" class="quic-domains"></div>
+            <div class="panel quic-custom">
+                <label for="quic-address" data-i18n="quicCustom">Custom domain (HTTPS / 443)</label>
+                <input id="quic-address" type="text" maxlength="512" placeholder="example.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <div class="quic-custom-actions">
+                    <button id="quic-edit" class="text-button" data-i18n="manualEdit">Enter address</button>
+                    <button id="quic-custom-test" class="primary small" data-i18n="quicTestDomain">Test QUIC</button>
+                    <span id="quic-custom-result" role="status"></span>
+                </div>
+            </div>
+            <p id="quic-note" class="quic-note" role="status" data-i18n="quicNote"></p>
+        </section>
         <section id="page-information" class="page hidden">
             <div class="toolbar"><p id="info-status" class="toolbar-description" role="status"></p><button class="primary small" id="info-refresh" data-i18n="infoRefresh">Refresh</button></div>
             <div class="info-columns">
@@ -79,7 +115,7 @@
                         <dt data-i18n="infoDisplay">Display resolution</dt><dd id="info-display"></dd>
                         <dt data-i18n="infoLanguage">System language</dt><dd id="info-language"></dd>
                         <dt data-i18n="infoCpu">CPU load · snapshot</dt><dd id="info-cpu"></dd>
-                        <dt data-i18n="infoApp">App version</dt><dd>1.1.3</dd>
+                        <dt data-i18n="infoApp">App version</dt><dd>1.2.0</dd>
                     </dl>
                 </div>
                 <div class="panel info-panel"><h2 data-i18n="infoNetwork">Network</h2>
@@ -118,7 +154,7 @@
             <div class="panel explanation" data-i18n="settingsExplanation">After an error, the server or site is skipped for 30 seconds. Two downloads run at once, with chunks up to 1 MiB each. On fast connections a small traffic limit shortens the test and reduces accuracy.</div>
         </section>
         <section id="page-help" class="page hidden">
-            <div class="panel help-panel"><h2 data-i18n="helpResults">What the results mean</h2><div class="help-row"><b data-i18n="unitMbps">Mbps</b><p data-i18n="helpSpeed">Received bytes divided by test duration, including gaps between requests. This is the download speed from one CDN, not a guarantee for every site.</p></div><div class="help-row"><b data-i18n="httpResponse">HTTP response</b><p data-i18n="helpResponse">Time to load a small icon from the displayed domain. The first probe may include DNS and HTTPS. We show the median; variation is the mean difference between adjacent probes. This is not ICMP ping or packet loss.</p></div><div class="help-row"><b data-i18n="noReply">No response</b><p data-i18n="helpNoReply">The probe timed out or the resource could not load. Possible causes include network issues, old TV certificates, site protection or a changed icon URL. This does not prove the whole site is blocked.</p></div><div class="help-row"><b data-i18n="memoryTraffic">Memory and traffic</b><p data-i18n="helpMemory">Data is needed only during each request. Downloaded files and result history are not saved. Only preferences and your selected group are saved. Total WebKit memory use is larger than the chunks.</p></div><div class="help-row"><b data-i18n="remote">Remote control</b><p data-i18n="helpRemote">Arrows move focus; OK selects. Return stops a running test or takes you to Overview. From Overview, Return opens the exit confirmation.</p></div></div>
+            <div class="panel help-panel"><h2 data-i18n="helpResults">What the results mean</h2><div class="help-row"><b data-i18n="unitMbps">Mbps</b><p data-i18n="helpSpeed">Received bytes divided by test duration, including gaps between requests. This is the download speed from one CDN, not a guarantee for every site.</p></div><div class="help-row"><b data-i18n="httpResponse">HTTP response</b><p data-i18n="helpResponse">Time to load a small icon from the displayed domain. The first probe may include DNS and HTTPS. We show the median; variation is the mean difference between adjacent probes. This is not ICMP ping or packet loss.</p></div><div class="help-row"><b data-i18n="helpQuicTitle">QUIC / HTTP/3</b><p data-i18n="helpQuicText">Tests QUIC v1 (RFC 9000) and HTTP/3 over UDP port 443 using an embedded ARM NaCl engine, and compares handshake, RTT, speed, and domain reachability against regular TCP + TLS.</p></div><div class="help-row"><b data-i18n="noReply">No response</b><p data-i18n="helpNoReply">The probe timed out or the resource could not load. Possible causes include network issues, old TV certificates, site protection or a changed icon URL. This does not prove the whole site is blocked.</p></div><div class="help-row"><b data-i18n="memoryTraffic">Memory and traffic</b><p data-i18n="helpMemory">Data is needed only during each request. Downloaded files and result history are not saved. Only preferences and your selected group are saved. Total WebKit memory use is larger than the chunks.</p></div><div class="help-row"><b data-i18n="remote">Remote control</b><p data-i18n="helpRemote">Arrows move focus; OK selects. Return stops a running test or takes you to Overview. From Overview, Return opens the exit confirmation.</p></div></div>
         </section>
     </main>
     <div class="run-bar hidden" id="run-bar"><div class="run-dot"></div><div class="run-description"><b id="run-title"></b><span id="run-subtitle"></span></div><div class="run-progress"><div id="run-progress-fill"></div></div><button id="stop-run"><span data-i18n="stop">Stop</span> <span>■</span></button></div>
@@ -155,6 +191,8 @@
 <script src="js/doh-engine.js"></script>
 <script src="js/dns-catalog.js"></script>
 <script src="js/dns.js"></script>
+<script src="js/quic-engine.js"></script>
+<script src="js/quic.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

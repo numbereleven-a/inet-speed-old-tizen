@@ -1,0 +1,7 @@
+{
+  "program": {
+    "arm": {
+      "url": "quic_client_arm.nexe"
+    }
+  }
+}

@@ -16,10 +16,29 @@ function walk(folder) {
 walk(app);
 for (const file of files) {
   if (file.endsWith('.js')) acorn.parse(fs.readFileSync(file, 'utf8'), { ecmaVersion: 5 });
-  if (/\.(js|css|html|xml|svg)$/.test(file)) {
+  if (/\.(js|css|html|xml|svg|nmf|pem)$/.test(file)) {
     const text = fs.readFileSync(file, 'utf8');
     if (/\b[A-Z]:[\\/]|\/Users\/|\/home\/|192\.168\.|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|(?:client_secret|access_token)\s*[:=]/i.test(text)) {
       throw new Error('Private data or a local path in ' + path.relative(root, file));
+    }
+  }
+}
+for (const extraDir of [path.join(root, 'native'), path.join(root, 'scripts')]) {
+  if (!fs.existsSync(extraDir)) continue;
+  const extraFiles = [];
+  (function walkExtra(folder) {
+    for (const item of fs.readdirSync(folder, { withFileTypes: true })) {
+      const f = path.join(folder, item.name);
+      if (item.isDirectory()) walkExtra(f);
+      else extraFiles.push(f);
+    }
+  })(extraDir);
+  for (const file of extraFiles) {
+    if (/\.(c|h|ps1|cjs|js)$/.test(file)) {
+      const text = fs.readFileSync(file, 'utf8');
+      if (/\b[A-Z]:[\\/]|\/Users\/|\/home\/|192\.168\.|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|(?:client_secret|access_token)\s*[:=]/i.test(text)) {
+        throw new Error('Private data or a local path in ' + path.relative(root, file));
+      }
     }
   }
 }
@@ -50,7 +69,9 @@ function checkStringCalls(node) {
     else if (value && typeof value === 'object') checkStringCalls(value);
   }
 }
-checkStringCalls(acorn.parse(fs.readFileSync(path.join(app, 'js', 'app.js'), 'utf8'), { ecmaVersion: 5 }));
+for (const jsFile of ['app.js', 'dns.js', 'information.js', 'quic.js']) {
+  checkStringCalls(acorn.parse(fs.readFileSync(path.join(app, 'js', jsFile), 'utf8'), { ecmaVersion: 5 }));
+}
 for (const match of html.matchAll(/(?:src|href)="([^"#:]+)"/g)) {
   if (match[1] === '$WEBAPIS/webapis/webapis.min.js') continue;
   if (!fs.existsSync(path.join(app, match[1]))) throw new Error('Missing local resource: ' + match[1]);
@@ -60,6 +81,19 @@ const metadata = require('../package.json');
 if (!manifest.includes('<name>' + metadata.name + '</name>') || !manifest.includes('version="' + metadata.version + '"')) throw new Error('Package name/version differs from manifest');
 if (!manifest.includes('required_version="2.4"')) throw new Error('Missing Tizen 2.4 target');
 if (!html.includes('<span>v' + metadata.version + '</span>')) throw new Error('Sidebar version differs from package');
+if (!html.includes('<dt data-i18n="infoApp">App version</dt><dd>' + metadata.version + '</dd>')) throw new Error('Information screen version differs from package');
+const nmfPath = path.join(app, 'nacl', 'quic_client.nmf');
+const nmf = JSON.parse(fs.readFileSync(nmfPath, 'utf8'));
+if (!nmf.program || !nmf.program.arm || nmf.program.arm.url !== 'quic_client_arm.nexe') throw new Error('Invalid NaCl manifest');
+const caPem = fs.readFileSync(path.join(app, 'nacl', 'ca-roots.pem'), 'utf8');
+if (!caPem.includes('-----BEGIN CERTIFICATE-----')) throw new Error('Missing CA root certificates');
+const nexePath = path.join(app, 'nacl', 'quic_client_arm.nexe');
+if (fs.existsSync(nexePath)) {
+  const rawNexe = fs.readFileSync(nexePath).toString('latin1');
+  if (/[A-Za-z]:[\\/](?:Users|Temp|Projects|Work|Tools|Program Files|tizen-studio)[\\/]|\/Users\/|\/home\/|192\.168\./i.test(rawNexe)) {
+    throw new Error('Absolute local path or private IP found in quic_client_arm.nexe');
+  }
+}
 vm.runInNewContext(fs.readFileSync(path.join(app, 'js', 'targets.js'), 'utf8'), context);
 const targets = context.NetTargets;
 const access = [...manifest.matchAll(/<access\s+([^>]+)\/>/g)].map(match => ({

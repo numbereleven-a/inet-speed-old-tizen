@@ -8,8 +8,10 @@ Push-Location $projectRoot
 try {
     & node scripts/check.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Source checks failed.' }
-    & node --test tests/engine.test.cjs tests/doh.test.cjs
+    & node --test tests/engine.test.cjs tests/doh.test.cjs tests/quic.test.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Engine tests failed.' }
+    $nexe = Join-Path $projectRoot 'app/nacl/quic_client_arm.nexe'
+    if (-not (Test-Path -LiteralPath $nexe)) { throw 'Missing app/nacl/quic_client_arm.nexe. Build it first with scripts/build-nacl.ps1.' }
     [xml]$manifest = [System.IO.File]::ReadAllText((Join-Path $projectRoot 'app/config.xml'))
     $version = $manifest.widget.version
     $destination = Join-Path $projectRoot ('artifacts/' + $version)
@@ -20,6 +22,15 @@ try {
     $buildRoot = Join-Path $projectRoot 'app/.buildResult'
     & $TizenCli build-web -e icon.svg -- app
     if ($LASTEXITCODE -ne 0) { throw 'Tizen build failed.' }
+    $builtNacl = Join-Path $buildRoot 'nacl'
+    New-Item -ItemType Directory -Path $builtNacl -Force | Out-Null
+    foreach ($asset in @('quic_client.nmf', 'quic_client_arm.nexe', 'ca-roots.pem')) {
+        $srcAsset = Join-Path $projectRoot ('app/nacl/' + $asset)
+        $dstAsset = Join-Path $builtNacl $asset
+        if (-not (Test-Path -LiteralPath $dstAsset)) {
+            Copy-Item -LiteralPath $srcAsset -Destination $dstAsset -Force
+        }
+    }
     $temporaryPackage = Join-Path $destination ('.package-' + [Guid]::NewGuid().ToString('N') + '.wgt')
     try {
         if ($CertificateProfile) {

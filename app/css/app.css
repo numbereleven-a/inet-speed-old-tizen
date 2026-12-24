@@ -127,11 +127,11 @@ p { line-height: 1.55; }
 .setting strong { font-size: 26px; display: block; }
 .setting small { color: #95a8c7; font-size: 19px; display: block; margin-top: 12px; }
 .setting b { font-size: 27px; color: #a8c8ff; }
-.help-panel { padding: 29px 38px; margin-top: 10px; }
-.help-panel h2 { font-size: 31px; margin-bottom: 15px; }
-.help-row { display: -webkit-flex; display: flex; -webkit-align-items: flex-start; align-items: flex-start; padding: 20px 0; border-top: 1px solid #2a3650; }
-.help-row b { font-size: 23px; width: 240px; -webkit-flex-shrink: 0; flex-shrink: 0; color: #a7c5f6; padding-top: 4px; }
-.help-row p { margin: 0; font-size: 21px; color: #b1bfd6; }
+.help-panel { padding: 22px 34px; margin-top: 8px; }
+.help-panel h2 { font-size: 29px; margin-bottom: 10px; }
+.help-row { display: -webkit-flex; display: flex; -webkit-align-items: flex-start; align-items: flex-start; padding: 14px 0; border-top: 1px solid #2a3650; }
+.help-row b { font-size: 22px; width: 240px; -webkit-flex-shrink: 0; flex-shrink: 0; color: #a7c5f6; padding-top: 2px; }
+.help-row p { margin: 0; font-size: 19px; color: #b1bfd6; line-height: 1.42; }
 footer { position: absolute; bottom: 0; left: 0; right: 0; height: 64px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 0 43px; border-top: 1px solid #263048; background: #0e1626; font-size: 17px; color: #8fa1bf; }
 footer > span { margin-right: 36px; }
 footer b { color: #d4dff1; margin-right: 8px; }
@@ -167,10 +167,10 @@ footer b { color: #d4dff1; margin-right: 8px; }
 .wallet-address { margin: 16px 0; font: 24px monospace; color: #fff; text-align: center; }
 #about-details > p:last-child { color: #77d9bd; text-align: center; }
 
-/* DNS diagnostics: fixed two-column layout for the TV remote. */
-.sidebar .brand { margin-bottom: 40px; }
-.nav { padding-top: 14px; padding-bottom: 14px; }
-.nav-divider { margin-top: 20px; margin-bottom: 20px; }
+/* DNS & QUIC diagnostics: fixed two-column layout for the TV remote. */
+.sidebar .brand { margin-bottom: 30px; }
+.nav { padding-top: 12px; padding-bottom: 12px; margin-bottom: 8px; }
+.nav-divider { margin-top: 16px; margin-bottom: 16px; }
 .dns-best { padding: 13px 20px; margin-bottom: 16px; font-size: 22px; color: #77d9bd; }
 .dns-list { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-align-content: space-between; align-content: space-between; height: 420px; }
 .dns-provider { width: 49%; height: 76px; margin-bottom: 8px; padding: 8px 16px; border-radius: 12px; background: #151e31; text-align: left; }
@@ -194,3 +194,35 @@ footer b { color: #d4dff1; margin-right: 8px; }
 #page-dns .dns-provider strong { display: inline-block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; vertical-align: middle; }
 #page-dns .dns-provider small { display: inline-block; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
 #page-dns .dns-result { font-size: 15px; margin-top: 3px; }
+
+/* QUIC / HTTP/3 screen */
+.nacl-host { position: absolute; width: 0; height: 0; overflow: hidden; left: -9999px; top: -9999px; }
+#page-quic .toolbar { margin: 4px 0 14px; height: 58px; }
+#page-quic .toolbar-description { max-width: 580px; font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quic-actions { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.quic-actions button { margin-left: 8px; margin-right: 0; }
+.quic-actions .chip { font-size: 19px; padding: 12px 18px; }
+.quic-actions .primary.small { font-size: 19px; padding: 12px 18px; }
+.quic-speed-row { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; margin-bottom: 12px; }
+.quic-speed-card { width: 49%; height: 136px; padding: 16px 22px; background: #151e31; border-radius: 16px; text-align: left; }
+.quic-speed-head { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; -webkit-justify-content: space-between; justify-content: space-between; }
+.quic-speed-head strong { font-size: 22px; color: #dbe8ff; }
+.quic-speed-head small { font-size: 15px; color: #8da2c4; }
+.quic-speed-val { display: block; font-size: 38px; font-weight: bold; margin: 6px 0 4px; color: #f1f4fb; }
+.quic-speed-val small { font-size: 18px; font-weight: normal; color: #9eb1cf; }
+.quic-speed-meta { display: block; font-size: 16px; color: #96abc9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quic-summary { padding: 11px 18px; margin-bottom: 12px; font-size: 19px; color: #77d9bd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quic-domains { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-align-content: space-between; align-content: space-between; height: 292px; margin-bottom: 10px; }
+.quic-domain { width: 49%; height: 66px; margin-bottom: 7px; padding: 8px 16px; border-radius: 12px; background: #151e31; text-align: left; }
+.quic-domain-head { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; }
+.quic-domain-head strong { font-size: 19px; color: #f1f4fb; margin-right: 12px; }
+.quic-domain-head small { font-size: 14px; color: #8da2c4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-flex: 1; flex: 1; }
+.quic-badge { font-size: 15px; font-weight: bold; color: #96abc9; margin-left: 10px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+.quic-result { display: block; margin-top: 4px; font-size: 15px; color: #b8ccee; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quic-custom { padding: 10px 18px; }
+.quic-custom label { font-size: 18px; margin-right: 18px; }
+#quic-address { width: 64%; font: 20px Arial, sans-serif; color: #f1f4fb; background: #0e1626; border: 2px solid #405877; border-radius: 8px; padding: 8px 10px; }
+#quic-address:focus { outline: 3px solid #8eb9ff; }
+.quic-custom-actions { margin-top: 8px; }
+#quic-custom-result { display: inline-block; max-width: 920px; margin-left: 14px; font-size: 15px; color: #b8ccee; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quic-note { font-size: 15px; line-height: 1.38; color: #96abc9; margin: 10px 0 0; overflow: hidden; max-height: 44px; }

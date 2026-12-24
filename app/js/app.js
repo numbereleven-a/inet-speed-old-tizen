@@ -28,6 +28,7 @@
         manual: ['sitesEyebrow', 'manualTitle'],
         speed: ['speedEyebrow', 'speedTitle'],
         dns: ['dnsEyebrow', 'dnsTitle'],
+        quic: ['quicEyebrow', 'quicTitle'],
         information: ['infoEyebrow', 'infoTitle'],
         settings: ['settingsEyebrow', 'settingsTitle'],
         help: ['helpEyebrow', 'helpTitle']
@@ -143,12 +144,14 @@
         summary();
         window.NetInformation.render();
         window.NetDNS.render();
+        window.NetQuic.render();
     }
 
     function showPage(name, focusContent) {
         if (modalOpen) { closeModal(); }
         var previous = page;
         if (previous === 'dns' && name !== previous) { window.NetDNS.stop(); }
+        if (previous === 'quic' && name !== previous) { window.NetQuic.stop(); }
         if (previous === 'information' && name !== previous) { window.NetInformation.cancel(); }
         page = name;
         Object.keys(titles).forEach(function (key) { hidden('page-' + key, key !== name); });
@@ -157,6 +160,7 @@
         setText('page-eyebrow', t(titles[name][0]));
         setText('page-title', t(titles[name][1]));
         if (name === 'speed') { drawChart(); }
+        if (name === 'quic' && previous !== name) { window.NetQuic.activate(); }
         if (name === 'information' && previous !== name) { window.NetInformation.refresh(); }
         if (focusContent) {
             var first = el('page-' + name).querySelector('button:not([disabled])');
@@ -415,6 +419,7 @@
     function start(chosenSites, chosenServers) {
         if (run) { return; }
         window.NetDNS.stop();
+        window.NetQuic.stop();
         var jobs = chosenSites.map(function (target) { return { kind: 'site', target: target }; }).concat(chosenServers.map(function (target) { return { kind: 'speed', target: target }; }));
         if (!jobs.length) { showModal(t('chooseSitesTitle'), t('chooseSitesText'), [{ label: t('gotIt'), action: closeModal }]); return; }
         closeModal();
@@ -555,7 +560,7 @@
     }
 
     function exit() {
-        stop(); window.NetDNS.stop();
+        stop(); window.NetDNS.stop(); window.NetQuic.stop();
         if (window.tizen && window.tizen.application) { window.tizen.application.getCurrentApplication().exit(); }
         else { closeModal(); footer('closeBrowser'); }
     }
@@ -563,6 +568,7 @@
     function back() {
         if (modalOpen) { closeModal(); }
         else if (window.NetDNS.running()) { window.NetDNS.stop(); }
+        else if (window.NetQuic.running()) { window.NetQuic.stop(); }
         else if (run) { stop(); }
         else if (page === 'manual') { showPage('sites', true); }
         else if (page !== 'overview') { showPage('overview', true); }
@@ -602,7 +608,10 @@
     }
 
     window.NetInformation.init(t);
-    window.NetDNS.init(t, function () { return settings.timeout * 1000; }, stop);
+    window.NetDNS.init(t, function () { return settings.timeout * 1000; }, function () { stop(); window.NetQuic.stop(); });
+    window.NetQuic.init(t, function () {
+        return { timeoutMs: settings.timeout * 1000, durationMs: settings.duration * 1000, budgetMiB: settings.budget };
+    }, function () { stop(); window.NetDNS.stop(); });
     readSettings(); makeSites(); makeServers(); applyLanguage(); drawGauge(0); drawChart(); scale();
     Array.prototype.forEach.call(document.querySelectorAll('.nav[data-page]'), function (button) { button.onclick = function () { showPage(button.getAttribute('data-page'), false); }; });
     el('start-all').onclick = function () { start(sites.slice(), servers.slice()); };
@@ -634,16 +643,21 @@
         };
     });
     window.addEventListener('resize', scale);
-    window.addEventListener('offline', function () { updateNetwork(); stop(); window.NetDNS.stop(); });
+    window.addEventListener('offline', function () { updateNetwork(); stop(); window.NetDNS.stop(); window.NetQuic.stop(); });
     window.addEventListener('online', updateNetwork);
-    window.addEventListener('beforeunload', function () { stop(); window.NetInformation.cancel(); window.NetDNS.stop(); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) { stop(); window.NetInformation.cancel(); window.NetDNS.stop(); } });
+    window.addEventListener('beforeunload', function () { stop(); window.NetInformation.cancel(); window.NetDNS.stop(); window.NetQuic.stop(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { stop(); window.NetInformation.cancel(); window.NetDNS.stop(); window.NetQuic.stop(); } });
     document.addEventListener('keydown', function (event) {
         var code = event.keyCode;
         // Let the Samsung IME edit text, including arrows and Backspace.
         if (document.activeElement === el('dns-address') && !modalOpen) {
             if (code === 65376 || code === 13) { el('dns-address').blur(); el('dns-custom-test').focus(); }
             else if (code === 65385 || code === 10009 || code === 27) { el('dns-address').blur(); el('dns-edit').focus(); }
+            return;
+        }
+        if (document.activeElement === el('quic-address') && !modalOpen) {
+            if (code === 65376 || code === 13) { el('quic-address').blur(); el('quic-custom-test').focus(); }
+            else if (code === 65385 || code === 10009 || code === 27) { el('quic-address').blur(); el('quic-edit').focus(); }
             return;
         }
         if (document.activeElement === el('manual-address') && !modalOpen) {

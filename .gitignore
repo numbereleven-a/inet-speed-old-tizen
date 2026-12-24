@@ -1,5 +1,6 @@
 AGENTS.md
 artifacts/
+build/
 node_modules/
 .buildResult/
 app/.buildResult/
